@@ -1,5 +1,6 @@
 from multicall.constants import (
     MULTICALL3_ADDRESSES,
+    NO_CALL_GAS,
     NO_STATE_OVERRIDE,
     Network,
 )
@@ -35,3 +36,7 @@ def test_multicall_address_lookup_resolves_for_robinhood():
     multicall_map = MULTICALL3_ADDRESSES if chainid in MULTICALL3_ADDRESSES else None
     assert multicall_map is not None
     assert multicall_map[chainid] == CANONICAL_MULTICALL3
+
+
+def test_only_robinhood_reads_without_a_gas_field():
+    assert NO_CALL_GAS == {Network.Robinhood}

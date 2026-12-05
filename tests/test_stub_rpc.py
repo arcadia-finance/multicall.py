@@ -175,3 +175,38 @@ def test_sync_and_async_single_call(rpc):
             await close_async_w3s()
 
     assert asyncio.run(main()) == 1000
+
+
+@pytest.mark.parametrize(
+    "chain,gas_limit,sent",
+    [
+        (1, None, 50_000_000),
+        (1, 500_000_000, 500_000_000),
+        (4663, None, None),
+        (4663, 500_000_000, None),
+    ],
+)
+def test_the_gas_field_is_left_out_on_robinhood(rpc, chain, gas_limit, sent):
+    server, url = rpc
+    sync_w3 = Web3(Web3.HTTPProvider(url))
+    calls = [
+        Call(TOKEN, ["balanceOf(address)(uint256)", ALICE], [("alice", None)]),
+        Call(TOKEN, ["balanceOf(address)(uint256)", BOB], [("bob", None)]),
+    ]
+
+    async def main():
+        try:
+            multi = Multicall(calls, _w3=sync_w3, _chain_id=chain)
+            if gas_limit is not None:
+                multi.gas_limit = gas_limit
+            return await multi.coroutine()
+        finally:
+            await close_async_w3s()
+
+    try:
+        assert asyncio.run(main()) == {"alice": 1000, "bob": 2500}
+    finally:
+        chainids.pop(sync_w3, None)
+
+    ((tx, *_),) = [p for m, p in zip(server.methods, server.params) if m == "eth_call"]
+    assert (int(tx["gas"], 16) if "gas" in tx else None) == sent
