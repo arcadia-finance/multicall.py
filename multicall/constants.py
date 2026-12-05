@@ -212,6 +212,8 @@ NO_STATE_OVERRIDE: Final = {
     Network.ZkSync,
 }
 
+NO_CALL_GAS: Final = {Network.Robinhood}
+
 # NOTE: If we run too many async calls at once, we'll have memory issues.
 #       Feel free to increase this with the "MULTICALL_CALL_SEMAPHORE" env var if you know what you're doing.
 ASYNC_SEMAPHORE: Final = int(os.environ.get("MULTICALL_CALL_SEMAPHORE", "1000"))
