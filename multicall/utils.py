@@ -34,7 +34,7 @@ def chain_id(w3: Web3) -> int:
         return chainids[w3]
 
 
-async_w3s: Final[dict[Web3, Web3]] = {}
+async_w3s: Final[dict[Web3 | tuple[Web3, str], Web3]] = {}
 
 # Cap on simultaneous keep-alive connections per provider session (see get_async_w3).
 _KEEPALIVE_CONNECTION_LIMIT: Final = 100
@@ -64,6 +64,9 @@ async def get_async_w3(w3: Web3) -> Web3:
         return w3
 
     endpoint = get_endpoint(w3)
+    key = (w3, endpoint)
+    if key in async_w3s:
+        return async_w3s[key]
     request_kwargs = {"timeout": AIOHTTP_TIMEOUT}
     provider = AsyncHTTPProvider(endpoint, request_kwargs)
     async_w3 = AsyncWeb3(provider, middleware=[])
@@ -79,12 +82,12 @@ async def get_async_w3(w3: Web3) -> Web3:
     )
     await provider.cache_async_session(session)
 
-    # A concurrent first call for the same w3 got here first while we awaited.
-    if w3 in async_w3s:
+    # A concurrent first call for the same w3 and endpoint got here first while we awaited.
+    if key in async_w3s:
         await session.close()
-        return async_w3s[w3]
+        return async_w3s[key]
 
-    async_w3s[w3] = async_w3  # type: ignore [assignment]
+    async_w3s[key] = async_w3  # type: ignore [assignment]
     return async_w3  # type: ignore [return-value]
 
 

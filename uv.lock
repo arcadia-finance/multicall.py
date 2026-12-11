@@ -683,7 +683,7 @@ wheels = [
 
 [[package]]
 name = "multicall"
-version = "0.16.3"
+version = "0.16.4"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
