@@ -21,6 +21,7 @@ from multicall.constants import (
     MULTICALL3_ADDRESSES,
     MULTICALL3_BYTECODE,
     MULTICALL4_BYTECODE,
+    NO_CALL_GAS,
     w3,
 )
 from multicall.exceptions import EVMTimeout
@@ -229,6 +230,7 @@ class Multicall:
 
     @property
     def aggregate(self) -> Call:
+        gas_limit = 0 if self.chainid in NO_CALL_GAS else self.gas_limit
         if state_override_supported(self.w3):
             # Multicall4 is a superset of Multicall3 (same selectors); inject it only
             # when aggregate4 is needed so the stock path stays byte-for-byte unchanged.
@@ -240,7 +242,7 @@ class Multicall:
                 _w3=self.w3,
                 block_id=self.block_id,
                 origin=self.origin,
-                gas_limit=self.gas_limit,
+                gas_limit=gas_limit,
                 state_override_code=override_code,
             )
 
@@ -253,7 +255,7 @@ class Multicall:
             _w3=self.w3,
             origin=self.origin,
             block_id=self.block_id,
-            gas_limit=self.gas_limit,
+            gas_limit=gas_limit,
         )
 
 
